@@ -363,7 +363,10 @@ function playKiss(){
     noise.connect(filter);filter.connect(ng);ng.connect(audio.destination);noise.start(now);
   }catch(e){/* 音频不可用时保留视觉反馈 */}
 }
-startButton.onclick=()=>startLevel(Math.max(0,Math.min(levels.length-1,progress.unlocked-1)));
+startButton.onclick=()=>{
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
+  startLevel(Math.max(0,Math.min(levels.length-1,progress.unlocked-1)));
+};
 button.onclick=()=>{
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
   const next=game.state==='CLEARED'?(levelIndex<levels.length-1?levelIndex+1:0):levelIndex;
