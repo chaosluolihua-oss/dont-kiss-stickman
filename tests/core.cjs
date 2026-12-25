@@ -37,6 +37,24 @@ check('六项成就可解锁并保存到本地',()=>{
   assert.ok(savedProgress);
   assert.equal(JSON.parse(savedProgress).achievements.length,6);
 });
+check('后续关卡逐步增加多目标与障碍组合',()=>{
+  for(let i=3;i<12;i++){
+    const level=JSON.parse(run('JSON.stringify(levels['+i+'])'));
+    assert.ok(level.targets.length>=2&&level.targets.length<=3,'L'+(i+1)+' targets');
+    assert.ok(level.obstacles.length>=1&&level.obstacles.length<=4,'L'+(i+1)+' obstacles');
+    for(const target of level.targets)for(const obstacle of level.obstacles){
+      assert.equal(run('circleHitsRect')({x:target.x,y:target.y},obstacle),false,level.id+' target overlaps obstacle');
+    }
+  }
+});
+check('本地存档损坏或字段异常时安全恢复',()=>{
+  const normalized=JSON.parse(run('JSON.stringify(normalizeProgress({wins:-4,kisses:"bad",bestLevel:999,unlocked:999,achievements:null}))'));
+  assert.equal(normalized.wins,0);assert.equal(normalized.kisses,0);
+  assert.equal(normalized.bestLevel,12);assert.equal(normalized.unlocked,12);
+  assert.deepEqual(normalized.achievements,[]);
+  const odd=JSON.parse(run('JSON.stringify(normalizeProgress({achievements:["first_win","unknown","first_win"]}))'));
+  assert.deepEqual(odd.achievements,['first_win']);
+});
 check('L01-L03已启用多目标与障碍数据',()=>{
   assert.equal(run('levels[0].obstacles.length'),1);
   assert.equal(run('levels[1].targets.length'),2);
