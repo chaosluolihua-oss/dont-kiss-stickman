@@ -11,9 +11,9 @@ const levels=[
   {id:'L07',name:'危险距离',duration:20,ink:450,wallLifetime:2.6,speed:98,targets:[{x:245,y:180,role:'handsome',attraction:1},{x:80,y:120,role:'beautiful',attraction:1.1}],obstacles:[{x:165,y:200,w:28,h:150,type:'column'},{x:95,y:390,w:85,h:60,type:'sofa'}]},
   {id:'L08',name:'心动加速',duration:22,ink:430,wallLifetime:2.5,speed:102,targets:[{x:180,y:135,role:'beautiful',attraction:1},{x:65,y:170,role:'handsome',attraction:1.1},{x:295,y:200,role:'distractor',attraction:.9}],obstacles:[{x:130,y:300,w:100,h:60,type:'table'},{x:40,y:340,w:25,h:100,type:'column'},{x:295,y:350,w:25,h:100,type:'column'}]},
   {id:'L09',name:'墨水紧张',duration:22,ink:380,wallLifetime:2.4,speed:104,targets:[{x:95,y:155,role:'handsome',attraction:1},{x:270,y:130,role:'beautiful',attraction:1.2},{x:180,y:240,role:'distractor',attraction:.8}],obstacles:[{x:135,y:300,w:90,h:65,type:'sofa'},{x:55,y:250,w:25,h:120,type:'column'}]},
-  {id:'L10',name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,targets:[{x:270,y:145,role:'beautiful',attraction:1},{x:80,y:120,role:'handsome',attraction:1.15},{x:180,y:220,role:'distractor',attraction:.9}],obstacles:[{x:165,y:220,w:30,h:140,type:'column'},{x:50,y:360,w:75,h:55,type:'table'},{x:235,y:370,w:80,h:50,type:'table'}]},
+  {id:'L10',name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,targets:[{x:270,y:145,role:'beautiful',attraction:1},{x:80,y:120,role:'handsome',attraction:1.15},{x:180,y:170,role:'distractor',attraction:.9}],obstacles:[{x:165,y:220,w:30,h:140,type:'column'},{x:50,y:360,w:75,h:55,type:'table'},{x:235,y:370,w:80,h:50,type:'table'}]},
   {id:'L11',name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,targets:[{x:125,y:115,role:'handsome',attraction:1},{x:280,y:170,role:'beautiful',attraction:1.2},{x:60,y:250,role:'distractor',attraction:.85}],obstacles:[{x:125,y:290,w:110,h:60,type:'sofa'},{x:45,y:350,w:25,h:100,type:'column'},{x:260,y:360,w:70,h:55,type:'table'}]},
-  {id:'L12',name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,targets:[{x:240,y:110,role:'beautiful',attraction:1},{x:70,y:145,role:'handsome',attraction:1.15},{x:180,y:225,role:'distractor',attraction:.95}],obstacles:[{x:165,y:190,w:30,h:155,type:'column'},{x:55,y:330,w:95,h:60,type:'sofa'},{x:210,y:350,w:100,h:55,type:'table'},{x:170,y:440,w:25,h:60,type:'column'}]}
+  {id:'L12',name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,targets:[{x:240,y:110,role:'beautiful',attraction:1},{x:70,y:145,role:'handsome',attraction:1.15},{x:180,y:165,role:'distractor',attraction:.95}],obstacles:[{x:165,y:190,w:30,h:155,type:'column'},{x:55,y:330,w:95,h:60,type:'sofa'},{x:210,y:350,w:100,h:55,type:'table'},{x:170,y:440,w:25,h:60,type:'column'}]}
 ];
 let levelIndex=0,current=levels[0];
 let targets=current.targets, obstacles=current.obstacles, target=targets[0], duration=current.duration, speed=current.speed;
@@ -105,9 +105,21 @@ const achievementDefs=[
   {id:'no_wall',name:'徒手守护',desc:'不画墙成功通关',test:s=>s.cleanWins>=1}
 ];
 const defaultProgress={wins:0,kisses:0,bestLevel:0,lowInkWins:0,cleanWins:0,unlocked:1,achievements:[]};
+function normalizeProgress(raw){
+  const p={...defaultProgress,...(raw&&typeof raw==='object'?raw:{})};
+  const validIds=new Set(achievementDefs.map(a=>a.id));
+  p.wins=Number.isFinite(Number(p.wins))?Math.max(0,Math.floor(Number(p.wins))):0;
+  p.kisses=Number.isFinite(Number(p.kisses))?Math.max(0,Math.floor(Number(p.kisses))):0;
+  p.bestLevel=Number.isFinite(Number(p.bestLevel))?clamp(Math.floor(Number(p.bestLevel)),0,levels.length):0;
+  p.unlocked=Number.isFinite(Number(p.unlocked))?clamp(Math.floor(Number(p.unlocked)),1,levels.length):1;
+  p.lowInkWins=Number.isFinite(Number(p.lowInkWins))?Math.max(0,Math.floor(Number(p.lowInkWins))):0;
+  p.cleanWins=Number.isFinite(Number(p.cleanWins))?Math.max(0,Math.floor(Number(p.cleanWins))):0;
+  p.achievements=Array.isArray(p.achievements)?[...new Set(p.achievements.filter(id=>validIds.has(id)))]:[];
+  return p;
+}
 function loadProgress(){
-  try{return {...defaultProgress,...JSON.parse(localStorage.getItem('dontKissProgress')||'{}')};}
-  catch(e){return {...defaultProgress};}
+  try{return normalizeProgress(JSON.parse(localStorage.getItem('dontKissProgress')||'{}'));}
+  catch(e){return normalizeProgress({});}
 }
 let progress=loadProgress();
 function saveProgress(){
@@ -177,7 +189,7 @@ function heart(x,y,k,color=pink){
 }
 function figure(p,isTarget,phase){
   ctx.save();ctx.translate(p.x,p.y);
-  const c=isTarget?pink:(screen==='GAME'?'#fff4d8':black), swing=isTarget?0:Math.sin(phase)*6;
+  const c=isTarget?(p.role==='handsome'?blue:p.role==='distractor'?yellow:pink):(screen==='GAME'?'#fff4d8':black), swing=isTarget?0:Math.sin(phase)*6;
   box(-17,22,34,5,3,'#20213518');
   for(const side of [-1,1]){
     line(c,4,[0,6],[side*6+swing,14],[side*10,21-Math.max(0,side*swing)]);
@@ -249,7 +261,13 @@ function render(burst=1){
   label('墨水 '+Math.ceil(s.ink),167,33,15);
   box(211,27,119,12,6,'#e3e4eb');
   if(s.ink) box(211,27,119*s.ink/current.ink,12,6,blue);
-  for(const o of obstacles) box(o.x,o.y,o.w,o.h,8,'#d7d1c1',2);
+  for(const o of obstacles){
+    const fill=o.type==='column'?'#b7b2c9':o.type==='sofa'?'#a86f77':'#b49a73';
+    box(o.x,o.y,o.w,o.h,o.type==='column'?5:9,fill,2);
+    if(o.type==='sofa') line('#f2c2a5',3,[o.x+8,o.y+10],[o.x+o.w-8,o.y+10]);
+    else if(o.type==='table') line('#f4dfb9',3,[o.x+7,o.y+8],[o.x+o.w-7,o.y+8]);
+    else line('#e4dff0',2,[o.x+o.w/2,o.y+7],[o.x+o.w/2,o.y+o.h-7]);
+  }
   for(const item of targets) figure(item,true,0);
   figure(s.p,false,s.state==='WALKING'?t*14:0);
   for(const w of s.walls){
