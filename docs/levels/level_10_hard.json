@@ -11,11 +11,50 @@
       "id": "T1",
       "role": "beautiful",
       "x": 0.75,
-      "y": 0.2265625,
+      "y": 0.226563,
       "attraction": 1
+    },
+    {
+      "id": "T2",
+      "role": "handsome",
+      "x": 0.222222,
+      "y": 0.1875,
+      "attraction": 1.15
+    },
+    {
+      "id": "T3",
+      "role": "distractor",
+      "x": 0.5,
+      "y": 0.34375,
+      "attraction": 0.9
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": "O1",
+      "type": "column",
+      "x": 0.458333,
+      "y": 0.34375,
+      "width": 0.083333,
+      "height": 0.21875
+    },
+    {
+      "id": "O2",
+      "type": "table",
+      "x": 0.138889,
+      "y": 0.5625,
+      "width": 0.208333,
+      "height": 0.085938
+    },
+    {
+      "id": "O3",
+      "type": "table",
+      "x": 0.652778,
+      "y": 0.578125,
+      "width": 0.222222,
+      "height": 0.078125
+    }
+  ],
   "taunts": [
     "稳住！别被吸引！",
     "墨水有限，想清楚再画！"
