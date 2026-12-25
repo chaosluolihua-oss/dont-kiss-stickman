@@ -28,7 +28,7 @@ check('L01-L03已启用多目标与障碍数据',()=>{
 });
 check('12关JSON与实际运行参数一致',()=>{
   const runtime=JSON.parse(run('JSON.stringify(levels)'));
-  const names=fs.readdirSync('docs/levels').filter(x=>/^level_.*\\.json$/.test(x)).sort();
+  const names=fs.readdirSync('docs/levels').filter(x=>/^level_.*\.json$/.test(x)).sort();
   const docs=names.map(x=>JSON.parse(fs.readFileSync('docs/levels/'+x,'utf8'))).sort((a,b)=>a.id.localeCompare(b.id));
   assert.equal(runtime.length,docs.length);
   for(let i=0;i<docs.length;i++){
