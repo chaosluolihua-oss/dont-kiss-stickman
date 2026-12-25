@@ -14,7 +14,7 @@
 ## 产品化方向
 - [产品化路线图（HTML 之外）](docs/PRODUCT_ROADMAP.md)
 - [跨平台技术架构](docs/PLATFORM_ARCHITECTURE.md)
-- PWA：manifest + Service Worker 离线壳正在实现。
+- PWA：已加入 manifest、图标、Service Worker 离线缓存和完整安装包构建；手机浏览器安装与断网冷启动待真机验收。
 - Android / HarmonyOS：独立原生外壳阶段，尚未宣称完成。
 
 ## 文档入口
