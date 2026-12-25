@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171b3c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>别亲！火柴人防守</title>
 <style>
 *{box-sizing:border-box}
@@ -56,4 +60,14 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #6b3d3b}
   </section>
 </main>
 <script src="game.js"></script>
+<script>
+// PWA 离线能力：仅在 HTTPS 或本机安全上下文注册。
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // 不支持或注册失败时，在线游戏仍可正常运行。
+    });
+  });
+}
+</script>
 </html>
