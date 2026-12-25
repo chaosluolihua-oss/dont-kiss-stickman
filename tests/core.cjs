@@ -39,6 +39,9 @@ check('每日挑战按本地日期稳定选择关卡',()=>{
   assert.equal(run('dailyChallenge'),true);
   assert.equal(run('levelIndex'),a);
   assert.equal(run('dailyChallengeDate'),run('todayKey()'));
+  run('recordDailyWin()');assert.equal(run('progress.dailyWins'),1);
+  run('recordDailyWin()');assert.equal(run('progress.dailyWins'),1);
+  assert.equal(run('progress.lastDailyDate'),run('todayKey()'));
   run('showMenu()');assert.equal(run('dailyChallenge'),false);
   assert.equal(run('typeof shareResult'),'function');
 });
