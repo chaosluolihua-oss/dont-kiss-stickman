@@ -35,11 +35,15 @@ jobs:
           marker = '<script src="game.js"></script>'
           if marker not in html:
               raise SystemExit("Expected game.js script marker was not found")
-          html = html.replace(marker, "<script>\\n" + js + "\\n</script>")
+          html = html.replace(marker, "<script>" + chr(10) + js + chr(10) + "</script>")
           Path("dist").mkdir(exist_ok=True)
           Path("dist/index.html").write_text(html, encoding="utf-8")
+          embedded = html.split("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/embedded-game.js").write_text(embedded, encoding="utf-8")
           print("Built standalone dist/index.html")
           PY
+      - name: Validate embedded JavaScript
+        run: node --check /tmp/embedded-game.js
       - name: Upload standalone H5
         uses: actions/upload-artifact@v4
         with:
