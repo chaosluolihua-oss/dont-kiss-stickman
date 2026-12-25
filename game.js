@@ -5,15 +5,15 @@ const levels=[
   {id:'L01',name:'沙发边的诱惑',duration:25,ink:520,wallLifetime:3,speed:90,targets:[{x:280.8,y:179.2,attraction:1}],obstacles:[{x:129.6,y:275.2,w:100.8,h:76.8}]},
   {id:'L02',name:'左右为难',duration:22,ink:390,wallLifetime:3,speed:92,targets:[{x:64.8,y:166.4,attraction:1},{x:295.2,y:192,attraction:1.25}],obstacles:[{x:169.2,y:217.6,w:28.8,h:153.6},{x:86.4,y:396.8,w:79.2,h:64}]},
   {id:'L03',name:'三面包围',duration:20,ink:270,wallLifetime:3,speed:94,targets:[{x:54,y:140.8,attraction:1},{x:302.4,y:153.6,attraction:1.15},{x:259.2,y:460.8,attraction:.9}],obstacles:[{x:154.8,y:140.8,w:28.8,h:115.2},{x:64.8,y:332.8,w:100.8,h:76.8},{x:205.2,y:307.2,w:79.2,h:64}]},
-  {id:'L04',name:'偏左诱惑',duration:18,ink:500,wallLifetime:2.8,speed:92,targets:[{x:105,y:110,attraction:1}],obstacles:[]},
-  {id:'L05',name:'偏右心跳',duration:18,ink:480,wallLifetime:2.8,speed:94,targets:[{x:260,y:120,attraction:1}],obstacles:[]},
-  {id:'L06',name:'短暂分心',duration:20,ink:470,wallLifetime:2.7,speed:96,targets:[{x:125,y:190,attraction:1}],obstacles:[]},
-  {id:'L07',name:'危险距离',duration:20,ink:450,wallLifetime:2.6,speed:98,targets:[{x:245,y:180,attraction:1}],obstacles:[]},
-  {id:'L08',name:'心动加速',duration:22,ink:430,wallLifetime:2.5,speed:102,targets:[{x:180,y:135,attraction:1}],obstacles:[]},
-  {id:'L09',name:'墨水紧张',duration:22,ink:380,wallLifetime:2.4,speed:104,targets:[{x:95,y:155,attraction:1}],obstacles:[]},
-  {id:'L10',name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,targets:[{x:270,y:145,attraction:1}],obstacles:[]},
-  {id:'L11',name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,targets:[{x:125,y:115,attraction:1}],obstacles:[]},
-  {id:'L12',name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,targets:[{x:240,y:110,attraction:1}],obstacles:[]}
+  {id:'L04',name:'偏左诱惑',duration:18,ink:500,wallLifetime:2.8,speed:92,targets:[{x:105,y:110,role:'beautiful',attraction:1},{x:270,y:165,role:'handsome',attraction:1.15}],obstacles:[{x:138,y:280,w:84,h:58,type:'sofa'}]},
+  {id:'L05',name:'偏右心跳',duration:18,ink:480,wallLifetime:2.8,speed:94,targets:[{x:260,y:120,role:'handsome',attraction:1},{x:85,y:200,role:'distractor',attraction:.85}],obstacles:[{x:170,y:250,w:24,h:130,type:'column'}]},
+  {id:'L06',name:'短暂分心',duration:20,ink:470,wallLifetime:2.7,speed:96,targets:[{x:125,y:190,role:'beautiful',attraction:1},{x:280,y:115,role:'handsome',attraction:1.2}],obstacles:[{x:65,y:330,w:100,h:65,type:'sofa'},{x:220,y:340,w:70,h:55,type:'table'}]},
+  {id:'L07',name:'危险距离',duration:20,ink:450,wallLifetime:2.6,speed:98,targets:[{x:245,y:180,role:'handsome',attraction:1},{x:80,y:120,role:'beautiful',attraction:1.1}],obstacles:[{x:165,y:200,w:28,h:150,type:'column'},{x:95,y:390,w:85,h:60,type:'sofa'}]},
+  {id:'L08',name:'心动加速',duration:22,ink:430,wallLifetime:2.5,speed:102,targets:[{x:180,y:135,role:'beautiful',attraction:1},{x:65,y:170,role:'handsome',attraction:1.1},{x:295,y:200,role:'distractor',attraction:.9}],obstacles:[{x:130,y:300,w:100,h:60,type:'table'},{x:40,y:340,w:25,h:100,type:'column'},{x:295,y:350,w:25,h:100,type:'column'}]},
+  {id:'L09',name:'墨水紧张',duration:22,ink:380,wallLifetime:2.4,speed:104,targets:[{x:95,y:155,role:'handsome',attraction:1},{x:270,y:130,role:'beautiful',attraction:1.2},{x:180,y:240,role:'distractor',attraction:.8}],obstacles:[{x:135,y:300,w:90,h:65,type:'sofa'},{x:55,y:250,w:25,h:120,type:'column'}]},
+  {id:'L10',name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,targets:[{x:270,y:145,role:'beautiful',attraction:1},{x:80,y:120,role:'handsome',attraction:1.15},{x:180,y:220,role:'distractor',attraction:.9}],obstacles:[{x:165,y:220,w:30,h:140,type:'column'},{x:50,y:360,w:75,h:55,type:'table'},{x:235,y:370,w:80,h:50,type:'table'}]},
+  {id:'L11',name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,targets:[{x:125,y:115,role:'handsome',attraction:1},{x:280,y:170,role:'beautiful',attraction:1.2},{x:60,y:250,role:'distractor',attraction:.85}],obstacles:[{x:125,y:290,w:110,h:60,type:'sofa'},{x:45,y:350,w:25,h:100,type:'column'},{x:260,y:360,w:70,h:55,type:'table'}]},
+  {id:'L12',name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,targets:[{x:240,y:110,role:'beautiful',attraction:1},{x:70,y:145,role:'handsome',attraction:1.15},{x:180,y:225,role:'distractor',attraction:.95}],obstacles:[{x:165,y:190,w:30,h:155,type:'column'},{x:55,y:330,w:95,h:60,type:'sofa'},{x:210,y:350,w:100,h:55,type:'table'},{x:170,y:440,w:25,h:60,type:'column'}]}
 ];
 let levelIndex=0,current=levels[0];
 let targets=current.targets, obstacles=current.obstacles, target=targets[0], duration=current.duration, speed=current.speed;
