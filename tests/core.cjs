@@ -19,6 +19,14 @@ const play=()=>({...fresh(),state:'ATTRACTED'});
 const advance=(s,n)=>{for(let i=0;i<n;i++)step(s)};
 const wall=(s,y)=>drawSegment(s,{x:130,y},{x:230,y});
 function check(name,test){test();console.log('PASS',name)}
+check('包含12关并可逐关推进',()=>{
+  assert.equal(run('levels.length'),12);
+  run('game.state=\"CLEARED\";button.onclick()');
+  assert.equal(run('levelIndex'),1);
+  assert.equal(run('game.level'),1);
+  run('game.state=\"CLEARED\";button.onclick()');
+  assert.equal(run('levelIndex'),2);
+});
 check('不干预时第291步失败，终态冻结',()=>{
   const s=play();advance(s,290);assert.equal(s.state,'WALKING');step(s);
   assert.equal(s.state,'FAILED');const frozen=JSON.stringify(s);
