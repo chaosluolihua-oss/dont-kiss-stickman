@@ -10,12 +10,28 @@
     {
       "id": "T1",
       "role": "handsome",
-      "x": 0.7222222222222222,
+      "x": 0.722222,
       "y": 0.1875,
       "attraction": 1
+    },
+    {
+      "id": "T2",
+      "role": "distractor",
+      "x": 0.236111,
+      "y": 0.3125,
+      "attraction": 0.85
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": "O1",
+      "type": "column",
+      "x": 0.472222,
+      "y": 0.390625,
+      "width": 0.066667,
+      "height": 0.203125
+    }
+  ],
   "taunts": [
     "稳住！别被吸引！",
     "墨水有限，想清楚再画！"
