@@ -1,2 +1,23 @@
-# dont-kiss-stickman
-别亲！火柴人防守 - 竖屏2D H5小游戏
+# 别亲！火柴人防守
+
+项目阶段：启动文档已提交；尚未进入游戏编码。
+
+## 项目目标
+制作竖屏 2D 手机小游戏，先交付手机浏览器可玩的 H5 MVP。
+
+## 核心玩法
+恋爱脑火柴人对象自动朝场上吸引力最高的目标移动。玩家使用有限墨水画临时墙阻挡。倒计时结束时对象未碰到任何目标则通关；碰到目标则失败。
+
+## 文档入口
+- [云服务禁令与无电脑流程](docs/CLOUD_POLICY.md)
+- [MVP 计划与验收](docs/PLAN.md)
+- [产品需求 PRD](docs/PRD.md)
+- [关卡 JSON Schema](docs/LEVEL_SCHEMA.json)
+- [对象状态机](docs/STATE_MACHINE.md)
+- [技术架构](docs/ARCHITECTURE.md)
+- [Codex 首个实现任务](docs/CODEX_TASK_001.md)
+- [Dot 文档审查任务](docs/DOT_REVIEW_TASK.md)
+- [三个示例关卡](docs/levels/)
+
+## 最高级别约束
+**禁止华为云。** 不得使用华为云任何产品、服务、域名、SDK、CLI、镜像源、CI/CD、云编译、云签名、代码托管或云开发环境。详见 [CLOUD_POLICY.md](docs/CLOUD_POLICY.md)。
