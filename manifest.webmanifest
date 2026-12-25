@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "别亲！火柴人防守",
+  "short_name": "别亲！",
+  "description": "画出防线，守住理智！",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171b3c",
+  "theme_color": "#171b3c",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
