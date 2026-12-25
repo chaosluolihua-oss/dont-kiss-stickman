@@ -21,7 +21,12 @@ jobs:
         with:
           node-version: 22
       - name: Syntax check
-        run: node --check game.js
+        run: |
+          node --check game.js
+          node --check sw.js
+      - name: PWA install and offline checks
+        run: node tests/pwa.cjs
+
       - name: Core regression tests
         run: node tests/core.cjs
       - name: Validate level JSON
