@@ -392,16 +392,25 @@ function shareResult(){
   g.fillText('剩余墨水：'+Math.floor(game.ink),450,1140);
   g.font='600 38px system-ui';g.fillStyle='#fff4d3';g.fillText('画出防线，守住理智！',450,1400);
   const save=data=>{
-    const file=new File([data],'别亲火柴人防守-战绩.png',{type:'image/png'});
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:'别亲！火柴人防守',text:result}).catch(()=>download(data));
-    }else download(data);
+    let file=null;
+    try{if(typeof File!=='undefined')file=new File([data],'别亲火柴人防守-战绩.png',{type:'image/png'});}catch(e){}
+    try{
+      if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'别亲！火柴人防守',text:result}).catch(()=>download(data));
+        return;
+      }
+    }catch(e){}
+    download(data);
   };
   const download=data=>{
     const url=URL.createObjectURL(data),a=document.createElement('a');
     a.href=url;a.download='别亲火柴人防守-战绩.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  shareCanvas.toBlob(blob=>{if(blob)save(blob);},'image/png');
+  if(shareCanvas.toBlob)shareCanvas.toBlob(blob=>{if(blob)save(blob);},'image/png');
+  else if(shareCanvas.toDataURL){
+    const data=shareCanvas.toDataURL('image/png'),a=document.createElement('a');
+    a.href=data;a.download='别亲火柴人防守-战绩.png';a.click();
+  }
 }
 function playKiss(){
   // Web Audio 合成短促“啵”声，不加载外部音频文件。
