@@ -31,6 +31,17 @@ check('菜单与成就系统初始化',()=>{
   run('startButton.onclick()');assert.equal(run('screen'),'GAME');
   run('showMenu()');assert.equal(run('screen'),'MENU');
 });
+check('每日挑战按本地日期稳定选择关卡',()=>{
+  const a=run('dailyLevelIndex(new Date(2026,11,26))');
+  const b=run('dailyLevelIndex(new Date(2026,11,26))');
+  assert.equal(a,b);assert.ok(a>=0&&a<12);
+  run('dailyButton.onclick()');
+  assert.equal(run('dailyChallenge'),true);
+  assert.equal(run('levelIndex'),a);
+  assert.equal(run('dailyChallengeDate'),run('todayKey()'));
+  run('showMenu()');assert.equal(run('dailyChallenge'),false);
+  assert.equal(run('typeof shareResult'),'function');
+});
 check('六项成就可解锁并保存到本地',()=>{
   run('progress.wins=3;progress.bestLevel=12;progress.kisses=1;progress.lowInkWins=1;progress.cleanWins=1;checkAchievements()');
   assert.equal(run('progress.achievements.length'),6);
