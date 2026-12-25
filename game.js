@@ -88,6 +88,9 @@ function step(s){
 
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const button=document.querySelector('#actionButton');
+const dailyButton=document.querySelector('#dailyButton');
+const shareButton=document.querySelector('#shareButton');
+let dailyChallenge=false,dailyChallengeDate='';
 const menuPanel=document.querySelector('#menuPanel');
 const achievementPanel=document.querySelector('#achievementPanel');
 const achievementList=document.querySelector('#achievementList');
@@ -104,7 +107,7 @@ const achievementDefs=[
   {id:'close_call',name:'最后一秒',desc:'剩余墨水不足 30 时通关',test:s=>s.lowInkWins>=1},
   {id:'no_wall',name:'徒手守护',desc:'不画墙成功通关',test:s=>s.cleanWins>=1}
 ];
-const defaultProgress={wins:0,kisses:0,bestLevel:0,lowInkWins:0,cleanWins:0,unlocked:1,achievements:[]};
+const defaultProgress={wins:0,kisses:0,bestLevel:0,lowInkWins:0,cleanWins:0,unlocked:1,dailyWins:0,lastDailyDate:'',achievements:[]};
 function normalizeProgress(raw){
   const p={...defaultProgress,...(raw&&typeof raw==='object'?raw:{})};
   const validIds=new Set(achievementDefs.map(a=>a.id));
@@ -114,6 +117,8 @@ function normalizeProgress(raw){
   p.unlocked=Number.isFinite(Number(p.unlocked))?clamp(Math.floor(Number(p.unlocked)),1,levels.length):1;
   p.lowInkWins=Number.isFinite(Number(p.lowInkWins))?Math.max(0,Math.floor(Number(p.lowInkWins))):0;
   p.cleanWins=Number.isFinite(Number(p.cleanWins))?Math.max(0,Math.floor(Number(p.cleanWins))):0;
+  p.dailyWins=Number.isFinite(Number(p.dailyWins))?Math.max(0,Math.floor(Number(p.dailyWins))):0;
+  p.lastDailyDate=typeof p.lastDailyDate==='string'?p.lastDailyDate:'';
   p.achievements=Array.isArray(p.achievements)?[...new Set(p.achievements.filter(id=>validIds.has(id)))]:[];
   return p;
 }
@@ -144,15 +149,26 @@ function checkAchievements(){
   saveProgress();
   return unlocked;
 }
-function showMenu(){
-  cancelAnimationFrame(raf);pen=null;last=null;acc=0;
-  screen='MENU';menuPanel.hidden=false;achievementPanel.hidden=true;
-  button.hidden=true;menuButton.hidden=true;render();
+function todayKey(){
+  const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function startLevel(index){
+function dailyLevelIndex(date=new Date()){
+  const day=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+  return ((day%levels.length)+levels.length)%levels.length;
+}
+function updateDailyLabel(){
+  if(dailyButton)dailyButton.textContent=progress.lastDailyDate===todayKey()?'每日挑战 · 今日已完成':'每日挑战';
+}
+function showMenu(){
+  cancelAnimationFrame(raf);pen=null;last=null;acc=0;dailyChallenge=false;
+  screen='MENU';menuPanel.hidden=false;achievementPanel.hidden=true;
+  button.hidden=true;shareButton.hidden=true;menuButton.hidden=true;updateDailyLabel();render();
+}
+function startLevel(index,options={}){
   setLevel(index);game=fresh();game.state='ATTRACTED';
+  dailyChallenge=!!options.daily;dailyChallengeDate=dailyChallenge?todayKey():'';
   screen='GAME';menuPanel.hidden=true;achievementPanel.hidden=true;
-  pen=last=null;acc=0;soundPlayed=false;button.hidden=true;menuButton.hidden=false;
+  pen=last=null;acc=0;soundPlayed=false;button.hidden=true;shareButton.hidden=true;menuButton.hidden=false;
   raf=requestAnimationFrame(frame);
 }
 
@@ -332,12 +348,13 @@ function frame(now){
   render();
   if(active(game)) raf=requestAnimationFrame(frame);
   else {
-    pen=null;button.textContent=game.state==='CLEARED'?(levelIndex===levels.length-1?'重新挑战第一关':'下一关'):'再来一局';button.hidden=false;
+    pen=null;button.textContent=game.state==='CLEARED'?(levelIndex===levels.length-1?'重新挑战第一关':'下一关'):'再来一局';button.hidden=false;shareButton.hidden=false;
     if(game.state==='CLEARED'){
       progress.wins++;progress.bestLevel=Math.max(progress.bestLevel,levelIndex+1);
       progress.unlocked=Math.max(progress.unlocked,Math.min(levels.length,levelIndex+2));
       if(game.ink<30)progress.lowInkWins++;
       if(game.walls.length===0&&game.ink===current.ink)progress.cleanWins++;
+      if(dailyChallenge&&dailyChallengeDate!==progress.lastDailyDate){progress.dailyWins++;progress.lastDailyDate=dailyChallengeDate;}
       const newAchievements=checkAchievements();
       if(newAchievements.length)label('成就解锁：'+newAchievements.join('、'),180,390,13,pink);
       else saveProgress();
@@ -358,6 +375,33 @@ function frame(now){
       pop(now);
     }
   }
+}
+function shareResult(){
+  const result=game.state==='CLEARED'?'防守成功！':'被亲到了！';
+  const shareCanvas=document.createElement('canvas');
+  shareCanvas.width=900;shareCanvas.height=1600;
+  const g=shareCanvas.getContext('2d');
+  const bg=g.createLinearGradient(0,0,900,1600);bg.addColorStop(0,'#171b3c');bg.addColorStop(.58,'#49415f');bg.addColorStop(1,'#e7ad69');
+  g.fillStyle=bg;g.fillRect(0,0,900,1600);
+  g.fillStyle='#ffe7a3';g.beginPath();g.ellipse(450,760,390,210,0,Math.PI,Math.PI*2);g.fill();
+  g.textAlign='center';g.textBaseline='middle';
+  g.font='900 104px system-ui';g.fillStyle='#fff4d3';g.fillText('别亲！火柴人防守',450,230);
+  g.font='900 76px system-ui';g.fillStyle=game.state==='CLEARED'?'#ffe16c':'#ff7895';g.fillText(result,450,560);
+  g.font='700 54px system-ui';g.fillStyle='#fff4d3';
+  g.fillText((dailyChallenge?'每日挑战 · ':'第 '+(levelIndex+1)+' 关 · ')+(game.state==='CLEARED'?'守住了':'没守住'),450,1040);
+  g.fillText('剩余墨水：'+Math.floor(game.ink),450,1140);
+  g.font='600 38px system-ui';g.fillStyle='#fff4d3';g.fillText('画出防线，守住理智！',450,1400);
+  const save=data=>{
+    const file=new File([data],'别亲火柴人防守-战绩.png',{type:'image/png'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'别亲！火柴人防守',text:result}).catch(()=>download(data));
+    }else download(data);
+  };
+  const download=data=>{
+    const url=URL.createObjectURL(data),a=document.createElement('a');
+    a.href=url;a.download='别亲火柴人防守-战绩.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  shareCanvas.toBlob(blob=>{if(blob)save(blob);},'image/png');
 }
 function playKiss(){
   // Web Audio 合成短促“啵”声，不加载外部音频文件。
@@ -383,12 +427,17 @@ startButton.onclick=()=>{
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
   startLevel(Math.max(0,Math.min(levels.length-1,progress.unlocked-1)));
 };
+dailyButton.onclick=()=>{
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
+  startLevel(dailyLevelIndex(),{daily:true});
+};
 button.onclick=()=>{
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
   const next=game.state==='CLEARED'?(levelIndex<levels.length-1?levelIndex+1:0):levelIndex;
   startLevel(next);
 };
 menuButton.onclick=()=>showMenu();
+shareButton.onclick=shareResult;
 achievementButton.onclick=()=>{achievementPanel.hidden=false;menuPanel.hidden=true;renderAchievements();};
 closeAchievements.onclick=()=>{achievementPanel.hidden=true;menuPanel.hidden=false;};
 let raf;
