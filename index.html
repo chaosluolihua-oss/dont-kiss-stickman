@@ -13,6 +13,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-touch-call
 button{border:2px solid #fff0bd;background:linear-gradient(180deg,#ffe889,#e5a83f);border-radius:99px;color:#29213b;font-weight:950;box-shadow:0 5px 0 #6b3d3b,0 9px 20px #090b1e66;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #6b3d3b}
 #actionButton{position:absolute;bottom:22%;left:21%;width:58%;height:8%;font-size:5.6cqw;z-index:3}
+#shareButton{position:absolute;bottom:12%;left:21%;width:58%;height:7%;font-size:4cqw;z-index:3;background:linear-gradient(180deg,#fff4d5,#d6c5a4)}
 #menuButton{position:absolute;top:3%;right:4%;padding:2.2cqw 4cqw;font-size:3.6cqw;z-index:4}
 #menuPanel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 8% 13%;z-index:2;pointer-events:none}
 #menuPanel[hidden],#achievementPanel[hidden],button[hidden]{display:none}
@@ -40,10 +41,12 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #6b3d3b}
   <section id="menuPanel">
     <h1>别亲！<span>火柴人防守</span></h1>
     <p>画出防线，守住理智！</p>
-    <button id="startButton" type="button">开始挑战</button>
+    <button id="startButton" type="button">继续挑战</button>
+    <button id="dailyButton" type="button">每日挑战</button>
     <button id="achievementButton" class="secondary" type="button">成就殿堂</button>
   </section>
   <button id="actionButton" type="button" hidden>开始防守</button>
+  <button id="shareButton" type="button" hidden>分享战绩卡</button>
   <button id="menuButton" type="button" hidden>主菜单</button>
   <section id="achievementPanel" hidden>
     <h2>荣耀殿堂</h2>
