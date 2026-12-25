@@ -2,23 +2,28 @@
 'use strict';
 const fps=60, radius=12, wallWidth=8, clearance=radius+wallWidth/2;
 const levels=[
-  {name:'初次心动',duration:15,ink:520,wallLifetime:3,speed:90,target:{x:180,y:100}},
-  {name:'偏左诱惑',duration:18,ink:500,wallLifetime:3,speed:92,target:{x:105,y:110}},
-  {name:'偏右心跳',duration:18,ink:480,wallLifetime:3,speed:94,target:{x:260,y:120}},
-  {name:'短暂分心',duration:20,ink:470,wallLifetime:2.8,speed:96,target:{x:125,y:190}},
-  {name:'危险距离',duration:20,ink:450,wallLifetime:2.8,speed:98,target:{x:245,y:180}},
-  {name:'心动加速',duration:22,ink:430,wallLifetime:2.6,speed:102,target:{x:180,y:135}},
-  {name:'墨水紧张',duration:22,ink:380,wallLifetime:2.5,speed:104,target:{x:95,y:155}},
-  {name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,target:{x:270,y:145}},
-  {name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,target:{x:125,y:115}},
-  {name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,target:{x:240,y:110}},
-  {name:'心防崩塌',duration:30,ink:280,wallLifetime:1.9,speed:120,target:{x:90,y:105}},
-  {name:'最后的理智',duration:32,ink:260,wallLifetime:1.8,speed:124,target:{x:270,y:105}}
+  {id:'L01',name:'沙发边的诱惑',duration:25,ink:520,wallLifetime:3,speed:90,targets:[{x:280.8,y:179.2,attraction:1}],obstacles:[{x:129.6,y:275.2,w:100.8,h:76.8}]},
+  {id:'L02',name:'左右为难',duration:22,ink:390,wallLifetime:3,speed:92,targets:[{x:64.8,y:166.4,attraction:1},{x:295.2,y:192,attraction:1.25}],obstacles:[{x:169.2,y:217.6,w:28.8,h:153.6},{x:86.4,y:396.8,w:79.2,h:64}]},
+  {id:'L03',name:'三面包围',duration:20,ink:270,wallLifetime:3,speed:94,targets:[{x:54,y:140.8,attraction:1},{x:302.4,y:153.6,attraction:1.15},{x:259.2,y:460.8,attraction:.9}],obstacles:[{x:154.8,y:140.8,w:28.8,h:115.2},{x:64.8,y:332.8,w:100.8,h:76.8},{x:205.2,y:307.2,w:79.2,h:64}]},
+  {id:'L04',name:'偏左诱惑',duration:18,ink:500,wallLifetime:2.8,speed:92,targets:[{x:105,y:110,attraction:1}],obstacles:[]},
+  {id:'L05',name:'偏右心跳',duration:18,ink:480,wallLifetime:2.8,speed:94,targets:[{x:260,y:120,attraction:1}],obstacles:[]},
+  {id:'L06',name:'短暂分心',duration:20,ink:470,wallLifetime:2.7,speed:96,targets:[{x:125,y:190,attraction:1}],obstacles:[]},
+  {id:'L07',name:'危险距离',duration:20,ink:450,wallLifetime:2.6,speed:98,targets:[{x:245,y:180,attraction:1}],obstacles:[]},
+  {id:'L08',name:'心动加速',duration:22,ink:430,wallLifetime:2.5,speed:102,targets:[{x:180,y:135,attraction:1}],obstacles:[]},
+  {id:'L09',name:'墨水紧张',duration:22,ink:380,wallLifetime:2.4,speed:104,targets:[{x:95,y:155,attraction:1}],obstacles:[]},
+  {id:'L10',name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,targets:[{x:270,y:145,attraction:1}],obstacles:[]},
+  {id:'L11',name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,targets:[{x:125,y:115,attraction:1}],obstacles:[]},
+  {id:'L12',name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,targets:[{x:240,y:110,attraction:1}],obstacles:[]}
 ];
-let levelIndex=0;
-let current=levels[0];
-let target=current.target, duration=current.duration, speed=current.speed;
-function setLevel(i){levelIndex=i%levels.length;current=levels[levelIndex];target=current.target;duration=current.duration;speed=current.speed;}
+let levelIndex=0,current=levels[0];
+let targets=current.targets, obstacles=current.obstacles, target=targets[0], duration=current.duration, speed=current.speed;
+function setLevel(i){
+  levelIndex=i%levels.length;current=levels[levelIndex];
+  targets=current.targets;obstacles=current.obstacles;
+  target=targets.reduce((best,item)=>item.attraction>best.attraction?item:best,targets[0]);
+  duration=current.duration;speed=current.speed;
+}
+setLevel(0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function closest(p,{a,b}){
@@ -42,30 +47,42 @@ function drawSegment(s,a,end){
   s.ink-=cost;
   s.walls.push(wall);
 }
+function circleHitsRect(p,r){
+  const x=clamp(p.x,r.x,r.x+r.w),y=clamp(p.y,r.y,r.y+r.h);
+  return distance(p,{x,y})<radius;
+}
 function step(s){
   if(!active(s)) return;
-  const p=s.p, d=distance(p,target);
+  const p=s.p,d=distance(p,target);
   const scale=Math.min(1,speed/fps/(d||1));
   let dx=(target.x-p.x)*scale,dy=(target.y-p.y)*scale;
   s.state='WALKING';
-  // 每步最多 1.5 像素。按最近点法线限制向内速度，保留切向滑动。
+  // 临时墙碰撞：按最近点法线限制向内速度，保留切向滑动。
   for(const wall of s.walls){
     const q=closest(p,wall),r=distance(p,q);
     if(r>clearance+speed/fps) continue;
     const nx=(p.x-q.x)/r,ny=(p.y-q.y)/r;
     const correction=clearance-r-(dx*nx+dy*ny);
-    if(correction>0){
-      dx+=nx*correction;
-      dy+=ny*correction;
+    if(correction>0){dx+=nx*correction;dy+=ny*correction;s.state='BLOCKED';}
+  }
+  // 障碍物采用圆形角色与扩张矩形碰撞，尝试沿边滑动。
+  for(const obstacle of obstacles){
+    const expanded={x:obstacle.x-radius,y:obstacle.y-radius,w:obstacle.w+radius*2,h:obstacle.h+radius*2};
+    const next={x:p.x+dx,y:p.y+dy};
+    if(next.x>expanded.x&&next.x<expanded.x+expanded.w&&next.y>expanded.y&&next.y<expanded.y+expanded.h){
+      const slideX={x:p.x+dx,y:p.y},slideY={x:p.x,y:p.y+dy};
+      const validX=!(slideX.x>expanded.x&&slideX.x<expanded.x+expanded.w&&slideX.y>expanded.y&&slideX.y<expanded.y+expanded.h);
+      const validY=!(slideY.x>expanded.x&&slideY.x<expanded.x+expanded.w&&slideY.y>expanded.y&&slideY.y<expanded.y+expanded.h);
+      if(validX&&validY){if(Math.abs(dx)>=Math.abs(dy))dy=0;else dx=0;}
+      else if(validX)dy=0;else if(validY)dx=0;else{dx=0;dy=0;}
       s.state='BLOCKED';
     }
   }
-  // 多墙交角处二次校验，禁止后一次投影把角色推入另一堵墙。
   const next={x:p.x+dx,y:p.y+dy};
-  if(!s.walls.some(w=>distance(next,closest(next,w))<clearance-1e-7)) s.p=next;
+  if(!s.walls.some(w=>distance(next,closest(next,w))<clearance-1e-7)&&!obstacles.some(o=>circleHitsRect(next,o))) s.p=next;
   s.tick++;
   s.walls=s.walls.filter(w=>w.expires>s.tick);
-  if(distance(s.p,target)<=radius*2) s.state='FAILED';
+  if(targets.some(t=>distance(s.p,t)<=radius*2)) s.state='FAILED';
   else if(s.tick>=duration*fps) s.state='CLEARED';
 }
 
@@ -131,7 +148,8 @@ function render(burst=1){
   label('墨水 '+Math.ceil(s.ink),167,33,15);
   box(211,27,119,12,6,'#e3e4eb');
   if(s.ink) box(211,27,119*s.ink/current.ink,12,6,blue);
-  figure(target,true,0);
+  for(const o of obstacles) box(o.x,o.y,o.w,o.h,8,'#d7d1c1',2);
+  for(const item of targets) figure(item,true,0);
   figure(s.p,false,s.state==='WALKING'?t*14:0);
   for(const w of s.walls){
     ctx.globalAlpha=clamp((w.expires-s.tick)/30,.24,1);
