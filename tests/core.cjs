@@ -49,6 +49,16 @@ check('12关JSON与实际运行参数一致',()=>{
     }
   }
 });
+check('最高吸引力目标优先且障碍物不穿透',()=>{
+  run('setLevel(1)');assert.equal(run('target.x'),295.2);
+  run('setLevel(0)');
+  const s={...fresh(),state:'ATTRACTED'};
+  const rects=JSON.parse(run('JSON.stringify(obstacles)'));
+  const hit=run('circleHitsRect');
+  for(let i=0;i<360&&['ATTRACTED','WALKING','BLOCKED'].includes(s.state);i++){
+    step(s);assert.equal(rects.some(o=>hit(s.p,o)),false);
+  }
+});
 check('包含12关并可逐关推进',()=>{
   assert.equal(run('levels.length'),12);
   run('game.state=\"CLEARED\";button.onclick()');
