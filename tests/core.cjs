@@ -10,7 +10,7 @@ const canvas=process.env.PREVIEW?require('@napi-rs/canvas').createCanvas(360,640
 };
 Object.assign(canvas,{clientWidth:360,setPointerCapture(){},
   getBoundingClientRect:()=>({left:5,top:10,width:180,height:320})});
-const button={},elements={},events={},document={querySelector:k=>k==='canvas'?canvas:(elements[k]||(elements[k]={})),
+const button={},elements={'#actionButton':button},events={},document={querySelector:k=>k==='canvas'?canvas:(elements[k]||(elements[k]={})),
   addEventListener:(k,f)=>events[k]=f};
 let callback;
 const sandbox={document,localStorage:{getItem:()=>null,setItem(){}},devicePixelRatio:1,window:{addEventListener(){}},
