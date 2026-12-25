@@ -12,9 +12,10 @@ Object.assign(canvas,{clientWidth:360,setPointerCapture(){},
   getBoundingClientRect:()=>({left:5,top:10,width:180,height:320})});
 const button={},elements={'#actionButton':button},events={},document={querySelector:k=>k==='canvas'?canvas:(elements[k]||(elements[k]={})),
   addEventListener:(k,f)=>events[k]=f};
-let callback;
+let callback,downloadClicks=0;
 let savedProgress=null;
-const sandbox={document,localStorage:{getItem:()=>savedProgress,setItem:(k,v)=>{savedProgress=v;}},devicePixelRatio:1,window:{addEventListener(){}},
+document.createElement=tag=>tag==='canvas'?{getContext:()=>fakeContext,toBlob:cb=>cb({mockPng:true})}:{click:()=>downloadClicks++};
+const sandbox={document,URL:{createObjectURL:()=> 'blob:mock',revokeObjectURL(){}},navigator:{},setTimeout:fn=>fn(),localStorage:{getItem:()=>savedProgress,setItem:(k,v)=>{savedProgress=v;}},devicePixelRatio:1,window:{addEventListener(){}},
   requestAnimationFrame:f=>{callback=f;return 1},cancelAnimationFrame:()=>callback=null};
 vm.createContext(sandbox);
 const run=source=>vm.runInContext(source,sandbox);
@@ -44,6 +45,8 @@ check('每日挑战按本地日期稳定选择关卡',()=>{
   assert.equal(run('progress.lastDailyDate'),run('todayKey()'));
   run('showMenu()');assert.equal(run('dailyChallenge'),false);
   assert.equal(run('typeof shareResult'),'function');
+  run('game.state=\"CLEARED\";shareButton.onclick()');
+  assert.equal(downloadClicks,1,'unsupported Web Share falls back to PNG download');
 });
 check('六项成就可解锁并保存到本地',()=>{
   run('progress.wins=3;progress.bestLevel=12;progress.kisses=1;progress.lowInkWins=1;progress.cleanWins=1;checkAchievements()');
