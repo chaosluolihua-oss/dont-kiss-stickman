@@ -15,10 +15,17 @@ vm.createContext(sandbox);
 const run=source=>vm.runInContext(source,sandbox);
 run(fs.readFileSync('game.js','utf8'));
 const {fresh,step,drawSegment}=sandbox;
-const play=()=>({...fresh(),state:'ATTRACTED'});
+const play=()=>{run("levels[0]={id:'TEST',name:'测试场景',duration:15,ink:520,wallLifetime:3,speed:90,targets:[{x:180,y:100,attraction:1}],obstacles:[]};setLevel(0)");return {...fresh(),state:'ATTRACTED'};};
 const advance=(s,n)=>{for(let i=0;i<n;i++)step(s)};
 const wall=(s,y)=>drawSegment(s,{x:130,y},{x:230,y});
 function check(name,test){test();console.log('PASS',name)}
+check('L01-L03已启用多目标与障碍数据',()=>{
+  assert.equal(run('levels[0].obstacles.length'),1);
+  assert.equal(run('levels[1].targets.length'),2);
+  assert.equal(run('levels[1].obstacles.length'),2);
+  assert.equal(run('levels[2].targets.length'),3);
+  assert.equal(run('levels[2].obstacles.length'),3);
+});
 check('包含12关并可逐关推进',()=>{
   assert.equal(run('levels.length'),12);
   run('game.state=\"CLEARED\";button.onclick()');
