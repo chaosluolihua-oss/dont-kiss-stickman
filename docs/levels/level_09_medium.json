@@ -10,12 +10,43 @@
     {
       "id": "T1",
       "role": "handsome",
-      "x": 0.2638888888888889,
-      "y": 0.2421875,
+      "x": 0.263889,
+      "y": 0.242188,
       "attraction": 1
+    },
+    {
+      "id": "T2",
+      "role": "beautiful",
+      "x": 0.75,
+      "y": 0.203125,
+      "attraction": 1.2
+    },
+    {
+      "id": "T3",
+      "role": "distractor",
+      "x": 0.5,
+      "y": 0.375,
+      "attraction": 0.8
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": "O1",
+      "type": "sofa",
+      "x": 0.375,
+      "y": 0.46875,
+      "width": 0.25,
+      "height": 0.101563
+    },
+    {
+      "id": "O2",
+      "type": "column",
+      "x": 0.152778,
+      "y": 0.390625,
+      "width": 0.069444,
+      "height": 0.1875
+    }
+  ],
   "taunts": [
     "稳住！别被吸引！",
     "墨水有限，想清楚再画！"
