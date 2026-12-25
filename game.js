@@ -225,10 +225,8 @@ function drawTitleScene(){
   // 标题大字与主角剪影。
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.shadowColor='#130f2c';ctx.shadowBlur=18;ctx.shadowOffsetY=5;
-  ctx.font='1000 39px system-ui';ctx.fillStyle='#fff4d3';ctx.fillText('别亲！',180,100);
-  ctx.font='1000 27px system-ui';ctx.fillStyle='#ffdb65';ctx.fillText('火柴人防守',180,146);
-  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.fillStyle='#ffdb65';ctx.beginPath();ctx.arc(180,255,49,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   figure({x:180,y:280},false,0);
   figure({x:94,y:263},true,0);figure({x:266,y:263},true,0);
   line('#fff0c8',3,[115,350],[245,350]);
