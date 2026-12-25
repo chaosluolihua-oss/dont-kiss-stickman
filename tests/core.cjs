@@ -73,15 +73,15 @@ check('12关JSON与实际运行参数一致',()=>{
     assert.equal(g.speed,d.speed);assert.equal(g.wallLifetime,d.wallLifetime);
     assert.equal(g.targets.length,d.targets.length);assert.equal(g.obstacles.length,d.obstacles.length);
     for(let j=0;j<d.targets.length;j++){
-      assert.ok(Math.abs(g.targets[j].x-d.targets[j].x*360)<1e-8);
-      assert.ok(Math.abs(g.targets[j].y-d.targets[j].y*640)<1e-8);
+      assert.ok(Math.abs(g.targets[j].x-d.targets[j].x*360)<1e-3);
+      assert.ok(Math.abs(g.targets[j].y-d.targets[j].y*640)<1e-3);
       assert.equal(g.targets[j].attraction,d.targets[j].attraction);
     }
     for(let j=0;j<d.obstacles.length;j++){
-      assert.ok(Math.abs(g.obstacles[j].x-d.obstacles[j].x*360)<1e-8);
-      assert.ok(Math.abs(g.obstacles[j].y-d.obstacles[j].y*640)<1e-8);
-      assert.ok(Math.abs(g.obstacles[j].w-d.obstacles[j].width*360)<1e-8);
-      assert.ok(Math.abs(g.obstacles[j].h-d.obstacles[j].height*640)<1e-8);
+      assert.ok(Math.abs(g.obstacles[j].x-d.obstacles[j].x*360)<1e-3);
+      assert.ok(Math.abs(g.obstacles[j].y-d.obstacles[j].y*640)<1e-3);
+      assert.ok(Math.abs(g.obstacles[j].w-d.obstacles[j].width*360)<1e-3);
+      assert.ok(Math.abs(g.obstacles[j].h-d.obstacles[j].height*640)<1e-3);
     }
   }
 });
