@@ -177,7 +177,7 @@ function heart(x,y,k,color=pink){
 }
 function figure(p,isTarget,phase){
   ctx.save();ctx.translate(p.x,p.y);
-  const c=isTarget?pink:black, swing=isTarget?0:Math.sin(phase)*6;
+  const c=isTarget?pink:(screen==='GAME'?'#fff4d8':black), swing=isTarget?0:Math.sin(phase)*6;
   box(-17,22,34,5,3,'#20213518');
   for(const side of [-1,1]){
     line(c,4,[0,6],[side*6+swing,14],[side*10,21-Math.max(0,side*swing)]);
