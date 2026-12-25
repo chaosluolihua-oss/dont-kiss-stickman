@@ -30,3 +30,6 @@
 ## CI 复核补充
 - Workflow run #14：`node --check game.js` PASS；`node tests/core.cjs` PASS（含12关进度检查）；`node tests/levels.cjs` PASS（12份 JSON 字段/范围/政策元数据检查）。
 - GitHub Pages 首次部署因仓库尚未启用 Pages，`configure-pages` 报 404；已将工作流改为 `enablement: true`，等待下一次实际运行确认。当前没有可验证的线上试玩地址。
+
+- 2026-12-25：运行时已接入 L01-L03 多目标与障碍物；目标按 attraction 最高值选择，障碍物采用圆形角色与矩形碰撞/边缘滑动。增加配置一致性和障碍物不穿透回归检查，等待 CI 结果。
+- 2026-12-25：Pages 部署仍受 GitHub App 对 Pages API 的权限限制（`Resource not accessible by integration`）；未生成可用试玩 URL。不得通过添加第三方云服务绕过。
