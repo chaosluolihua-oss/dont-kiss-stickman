@@ -26,6 +26,29 @@ check('L01-L03已启用多目标与障碍数据',()=>{
   assert.equal(run('levels[2].targets.length'),3);
   assert.equal(run('levels[2].obstacles.length'),3);
 });
+check('12关JSON与实际运行参数一致',()=>{
+  const runtime=JSON.parse(run('JSON.stringify(levels)'));
+  const names=fs.readdirSync('docs/levels').filter(x=>/^level_.*\\.json$/.test(x)).sort();
+  const docs=names.map(x=>JSON.parse(fs.readFileSync('docs/levels/'+x,'utf8'))).sort((a,b)=>a.id.localeCompare(b.id));
+  assert.equal(runtime.length,docs.length);
+  for(let i=0;i<docs.length;i++){
+    const d=docs[i],g=runtime[i];
+    assert.equal(g.id,d.id);assert.equal(g.duration,d.duration);assert.equal(g.ink,d.ink);
+    assert.equal(g.speed,d.speed);assert.equal(g.wallLifetime,d.wallLifetime);
+    assert.equal(g.targets.length,d.targets.length);assert.equal(g.obstacles.length,d.obstacles.length);
+    for(let j=0;j<d.targets.length;j++){
+      assert.ok(Math.abs(g.targets[j].x-d.targets[j].x*360)<1e-8);
+      assert.ok(Math.abs(g.targets[j].y-d.targets[j].y*640)<1e-8);
+      assert.equal(g.targets[j].attraction,d.targets[j].attraction);
+    }
+    for(let j=0;j<d.obstacles.length;j++){
+      assert.ok(Math.abs(g.obstacles[j].x-d.obstacles[j].x*360)<1e-8);
+      assert.ok(Math.abs(g.obstacles[j].y-d.obstacles[j].y*640)<1e-8);
+      assert.ok(Math.abs(g.obstacles[j].w-d.obstacles[j].width*360)<1e-8);
+      assert.ok(Math.abs(g.obstacles[j].h-d.obstacles[j].height*640)<1e-8);
+    }
+  }
+});
 check('包含12关并可逐关推进',()=>{
   assert.equal(run('levels.length'),12);
   run('game.state=\"CLEARED\";button.onclick()');
