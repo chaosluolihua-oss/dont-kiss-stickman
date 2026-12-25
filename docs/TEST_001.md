@@ -55,3 +55,5 @@
 
 - 分享卡回退专项测试：在无 Web Share API 的模拟环境中实际调用 `shareResult()`，验证会触发 PNG 下载回退；GitHub Actions run #81 全部 PASS。
 - 最新代码提交 `f97dc34ec35c6ea0f5b2ae4af854cb0f98941a9a`，run #81 PASS，H5 artifact ID `17862246042`（有效期至 2027-01-24）。下载后已检查独立 HTML 内嵌 JS 语法，并确认每日挑战、分享卡、成就系统代码均存在。
+
+- PWA 基础结构测试：manifest、独立启动配置、应用图标、同源静态资源预缓存、离线导航回退、外部请求不缓存及完整 PWA 包装均已通过 GitHub Actions run #93。构建产物 `dont-kiss-stickman-pwa` artifact ID `17861788003`；已下载并检查压缩包，包含 index.html、game.js、manifest.webmanifest、sw.js、icon.svg，JS 语法通过。PWA 安装/断网冷启动仍需部署到 HTTPS 域名并在手机浏览器验收。
