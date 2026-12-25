@@ -46,6 +46,15 @@ jobs:
           embedded = html.split("<script>", 1)[1].split("</script>", 1)[0]
           Path("/tmp/embedded-game.js").write_text(embedded, encoding="utf-8")
           print("Built standalone dist/index.html")
+          pwa = Path("dist/pwa")
+          pwa.mkdir(parents=True, exist_ok=True)
+          for name in ["index.html", "game.js", "sw.js", "manifest.webmanifest", "icon.svg"]:
+              pwa.joinpath(name).write_bytes(Path(name).read_bytes())
+          from zipfile import ZipFile, ZIP_DEFLATED
+          with ZipFile("dist/dont-kiss-stickman-pwa.zip", "w", ZIP_DEFLATED) as archive:
+              for path in pwa.iterdir():
+                  archive.write(path, arcname=path.name)
+          print("Built installable offline PWA package dist/dont-kiss-stickman-pwa.zip")
           PY
       - name: Validate embedded JavaScript
         run: node --check /tmp/embedded-game.js
@@ -54,5 +63,12 @@ jobs:
         with:
           name: dont-kiss-stickman-mobile-h5
           path: dist/index.html
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload installable PWA package
+        uses: actions/upload-artifact@v4
+        with:
+          name: dont-kiss-stickman-pwa
+          path: dist/dont-kiss-stickman-pwa.zip
           if-no-files-found: error
           retention-days: 30
