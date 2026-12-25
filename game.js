@@ -159,6 +159,10 @@ function dailyLevelIndex(date=new Date()){
 function updateDailyLabel(){
   if(dailyButton)dailyButton.textContent=progress.lastDailyDate===todayKey()?'每日挑战 · 今日已完成':'每日挑战';
 }
+function recordDailyWin(){
+  if(!dailyChallenge||!dailyChallengeDate||dailyChallengeDate===progress.lastDailyDate)return false;
+  progress.dailyWins++;progress.lastDailyDate=dailyChallengeDate;return true;
+}
 function showMenu(){
   cancelAnimationFrame(raf);pen=null;last=null;acc=0;dailyChallenge=false;
   screen='MENU';menuPanel.hidden=false;achievementPanel.hidden=true;
@@ -354,7 +358,7 @@ function frame(now){
       progress.unlocked=Math.max(progress.unlocked,Math.min(levels.length,levelIndex+2));
       if(game.ink<30)progress.lowInkWins++;
       if(game.walls.length===0&&game.ink===current.ink)progress.cleanWins++;
-      if(dailyChallenge&&dailyChallengeDate!==progress.lastDailyDate){progress.dailyWins++;progress.lastDailyDate=dailyChallengeDate;}
+      recordDailyWin();
       const newAchievements=checkAchievements();
       if(newAchievements.length)label('成就解锁：'+newAchievements.join('、'),180,390,13,pink);
       else saveProgress();
