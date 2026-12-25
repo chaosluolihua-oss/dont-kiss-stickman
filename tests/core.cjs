@@ -26,6 +26,8 @@ check('包含12关并可逐关推进',()=>{
   assert.equal(run('game.level'),1);
   run('game.state=\"CLEARED\";button.onclick()');
   assert.equal(run('levelIndex'),2);
+  run('setLevel(0)');
+  run('game=fresh()');
 });
 check('不干预时第291步失败，终态冻结',()=>{
   const s=play();advance(s,290);assert.equal(s.state,'WALKING');step(s);
