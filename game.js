@@ -87,7 +87,61 @@ function step(s){
 }
 
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
-const button=document.querySelector('button');
+const button=document.querySelector('#actionButton');
+const menuPanel=document.querySelector('#menuPanel');
+const achievementPanel=document.querySelector('#achievementPanel');
+const achievementList=document.querySelector('#achievementList');
+const achievementButton=document.querySelector('#achievementButton');
+const closeAchievements=document.querySelector('#closeAchievements');
+const menuButton=document.querySelector('#menuButton');
+let screen='MENU';
+const achievementDefs=[
+  {id:'first_win',name:'初次守住',desc:'成功通关一次',test:s=>s.wins>=1},
+  {id:'three_wins',name:'钢铁意志',desc:'累计通关 3 次',test:s=>s.wins>=3},
+  {id:'all_levels',name:'十二关守护者',desc:'完成全部 12 关',test:s=>s.bestLevel>=12},
+  {id:'first_kiss',name:'亲亲受害者',desc:'第一次被亲到',test:s=>s.kisses>=1},
+  {id:'close_call',name:'最后一秒',desc:'剩余墨水不足 30 时通关',test:s=>s.lowInkWins>=1},
+  {id:'no_wall',name:'徒手守护',desc:'不画墙成功通关',test:s=>s.cleanWins>=1}
+];
+const defaultProgress={wins:0,kisses:0,bestLevel:0,lowInkWins:0,cleanWins:0,unlocked:1,achievements:[]};
+function loadProgress(){
+  try{return {...defaultProgress,...JSON.parse(localStorage.getItem('dontKissProgress')||'{}')};}
+  catch(e){return {...defaultProgress};}
+}
+let progress=loadProgress();
+function saveProgress(){
+  try{localStorage.setItem('dontKissProgress',JSON.stringify(progress));}catch(e){}
+  renderAchievements();
+}
+function renderAchievements(){
+  if(!achievementList)return;
+  achievementList.innerHTML=achievementDefs.map(a=>{
+    const unlocked=progress.achievements.includes(a.id);
+    return '<article class="achievement '+(unlocked?'unlocked':'locked')+'"><span class="medal">'+(unlocked?'★':'?')+'</span><div><strong>'+a.name+'</strong><small>'+a.desc+'</small></div><b>'+(unlocked?'已获得':'未解锁')+'</b></article>';
+  }).join('');
+  const count=progress.achievements.length;
+  const summary=document.querySelector('#achievementSummary');
+  if(summary)summary.textContent=count+' / '+achievementDefs.length+' 已解锁';
+}
+function checkAchievements(){
+  const unlocked=[];
+  for(const a of achievementDefs)if(!progress.achievements.includes(a.id)&&a.test(progress)){
+    progress.achievements.push(a.id);unlocked.push(a.name);
+  }
+  saveProgress();
+  return unlocked;
+}
+function showMenu(){
+  screen='MENU';menuPanel.hidden=false;achievementPanel.hidden=true;
+  button.hidden=true;menuButton.hidden=true;render();
+}
+function startLevel(index){
+  setLevel(index);game=fresh();game.state='ATTRACTED';
+  screen='GAME';menuPanel.hidden=true;achievementPanel.hidden=true;
+  pen=last=null;acc=0;soundPlayed=false;button.hidden=true;menuButton.hidden=false;
+  raf=requestAnimationFrame(frame);
+}
+
 let game=fresh(),pen=null,last=null,acc=0,audio=null,soundPlayed=false;
 function resize(){
   const ratio=canvas.clientWidth*devicePixelRatio/360;
@@ -137,9 +191,54 @@ function figure(p,isTarget,phase){
   line(c,1.7,[-3,-13],[0,-11],[3,-13]);
   ctx.restore();
 }
+function drawArenaBackdrop(){
+  const g=ctx.createLinearGradient(0,0,0,640);
+  g.addColorStop(0,'#171b3c');g.addColorStop(.52,'#34345c');g.addColorStop(1,'#f0b66e');
+  ctx.fillStyle=g;ctx.fillRect(0,0,360,640);
+  // 宏伟竞技场：远山、环形看台、拱门与聚光灯。
+  for(let i=0;i<7;i++){
+    const x=i*65-15;
+    ctx.fillStyle=i%2?'#242849':'#303052';
+    ctx.beginPath();ctx.moveTo(x,330);ctx.lineTo(x+32,230+(i%3)*18);ctx.lineTo(x+72,330);ctx.fill();
+  }
+  ctx.fillStyle='#55506b';ctx.beginPath();ctx.ellipse(180,365,210,105,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#f8d89a';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(180,365,185,84,0,Math.PI,Math.PI*2);ctx.stroke();
+  for(let i=0;i<9;i++){
+    const x=20+i*40;
+    ctx.fillStyle=i%2?'#e7b56f':'#b77967';ctx.fillRect(x,300+(i%3)*9,25,58);
+    ctx.fillStyle='#292943';ctx.fillRect(x+5,313+(i%3)*9,15,45);
+  }
+  const glow=ctx.createRadialGradient(180,270,10,180,270,245);
+  glow.addColorStop(0,'#fff4c777');glow.addColorStop(1,'#fff4c700');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,360,560);
+  for(let i=0;i<18;i++){
+    const x=(i*79+23)%360,y=(i*137+41)%420;
+    heart(x,y,.18+(i%3)*.08,'#ffe6ad');
+  }
+}
+function drawTitleScene(){
+  ctx.save();
+  // 标题大字与主角剪影。
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='#130f2c';ctx.shadowBlur=18;ctx.shadowOffsetY=5;
+  ctx.font='1000 39px system-ui';ctx.fillStyle='#fff4d3';ctx.fillText('别亲！',180,100);
+  ctx.font='1000 27px system-ui';ctx.fillStyle='#ffdb65';ctx.fillText('火柴人防守',180,146);
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.fillStyle='#ffdb65';ctx.beginPath();ctx.arc(180,255,49,0,Math.PI*2);ctx.fill();
+  figure({x:180,y:280},false,0);
+  figure({x:94,y:263},true,0);figure({x:266,y:263},true,0);
+  line('#fff0c8',3,[115,350],[245,350]);
+  ctx.font='bold 13px system-ui';ctx.fillStyle='#fff4d3';
+  ctx.fillText('画出防线，守住理智！',180,386);
+  ctx.fillText('已解锁 '+progress.unlocked+' / '+levels.length+' 关',180,414);
+  ctx.fillText('累计通关 '+progress.wins+' 次',180,435);
+  ctx.restore();
+}
 function render(burst=1){
   const s=game,t=s.tick/fps,idle=s.state==='IDLE';
   ctx.clearRect(0,0,360,640);
+  drawArenaBackdrop();
+  if(screen==='MENU'){drawTitleScene();return;}
   box(14,14,88,38,19,paper,2.5);
   box(26,24,18,18,9,paper,2);
   line(black,2,[35,28],[35,33],[39,35]);
@@ -214,6 +313,18 @@ function frame(now){
   if(active(game)) raf=requestAnimationFrame(frame);
   else {
     pen=null;button.textContent=game.state==='CLEARED'?(levelIndex===levels.length-1?'重新挑战第一关':'下一关'):'再来一局';button.hidden=false;
+    if(game.state==='CLEARED'){
+      progress.wins++;progress.bestLevel=Math.max(progress.bestLevel,levelIndex+1);
+      progress.unlocked=Math.max(progress.unlocked,Math.min(levels.length,levelIndex+2));
+      if(game.ink<30)progress.lowInkWins++;
+      if(game.walls.length===0&&game.ink===current.ink)progress.cleanWins++;
+      const newAchievements=checkAchievements();
+      if(newAchievements.length)label('成就解锁：'+newAchievements.join('、'),180,390,13,pink);
+      else saveProgress();
+    }else if(game.state==='FAILED'){
+      progress.kisses++;checkAchievements();
+    }
+    menuButton.hidden=false;
     if(game.state==='FAILED'&&!soundPlayed){soundPlayed=true;playKiss();}
     // 只更新贴纸效果，胜负确定后不再推进游戏。
     if(game.state==='FAILED'){
@@ -250,13 +361,12 @@ function playKiss(){
 }
 button.onclick=()=>{
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
-  if(game.state==='CLEARED'&&levelIndex<levels.length-1)setLevel(levelIndex+1);
-  else if(game.state!=='CLEARED')setLevel(levelIndex);
-  else setLevel(0);
-  game=fresh();game.state='ATTRACTED';
-  pen=last=null;acc=0;soundPlayed=false;button.hidden=true;
-  raf=requestAnimationFrame(frame);
+  const next=game.state==='CLEARED'?(levelIndex<levels.length-1?levelIndex+1:0):levelIndex;
+  startLevel(next);
 };
+menuButton.onclick=()=>showMenu();
+achievementButton.onclick=()=>{achievementPanel.hidden=false;menuPanel.hidden=true;renderAchievements();};
+closeAchievements.onclick=()=>{achievementPanel.hidden=true;menuPanel.hidden=false;};
 let raf;
 document.addEventListener('visibilitychange',()=>{
   pen=last=null;
@@ -264,4 +374,6 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&active(game)) raf=requestAnimationFrame(frame);
 });
 window.addEventListener('resize',resize);
+renderAchievements();
+showMenu();
 resize();
