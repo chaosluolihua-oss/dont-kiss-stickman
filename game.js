@@ -1,7 +1,22 @@
 // 禁止华为云。独立离线测试场景，所有时间均按前台模拟帧计算。
 'use strict';
-const fps=60, duration=15, radius=12, wallWidth=8, clearance=radius+wallWidth/2;
-const target={x:180,y:100}, speed=90;
+const fps=60, radius=12, wallWidth=8, clearance=radius+wallWidth/2;
+const levels=[
+  {name:'初次心动',duration:15,ink:520,wallLifetime:3,speed:90,target:{x:180,y:100}},
+  {name:'偏左诱惑',duration:18,ink:500,wallLifetime:3,speed:92,target:{x:105,y:110}},
+  {name:'偏右心跳',duration:18,ink:480,wallLifetime:3,speed:94,target:{x:260,y:120}},
+  {name:'短暂分心',duration:20,ink:470,wallLifetime:2.8,speed:96,target:{x:125,y:190}},
+  {name:'危险距离',duration:20,ink:450,wallLifetime:2.8,speed:98,target:{x:245,y:180}},
+  {name:'心动加速',duration:22,ink:430,wallLifetime:2.6,speed:102,target:{x:180,y:135}},
+  {name:'墨水紧张',duration:22,ink:380,wallLifetime:2.5,speed:104,target:{x:95,y:155}},
+  {name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,target:{x:270,y:145}},
+  {name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,target:{x:125,y:115}},
+  {name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,target:{x:240,y:110}}
+];
+let levelIndex=0;
+let current=levels[0];
+let target=current.target, duration=current.duration, speed=current.speed;
+function setLevel(i){levelIndex=i%levels.length;current=levels[levelIndex];target=current.target;duration=current.duration;speed=current.speed;}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function closest(p,{a,b}){
@@ -10,7 +25,7 @@ function closest(p,{a,b}){
   return {x:a.x+x*k,y:a.y+y*k};
 }
 function fresh(){
-  return {p:{x:180,y:560},ink:520,walls:[],tick:0,state:'IDLE'};
+  return {p:{x:180,y:560},ink:current.ink,walls:[],tick:0,state:'IDLE',level:levelIndex};
 }
 const active=s=>['ATTRACTED','WALKING','BLOCKED'].includes(s.state);
 function drawSegment(s,a,end){
@@ -19,7 +34,7 @@ function drawSegment(s,a,end){
   if(!len) return;
   const cost=Math.min(s.ink,len);
   const b={x:a.x+(end.x-a.x)*cost/len,y:a.y+(end.y-a.y)*cost/len};
-  const wall={a,b,expires:s.tick+3*fps};
+  const wall={a,b,expires:s.tick+current.wallLifetime*fps};
   // 先截断，再拒绝覆盖角色的墙，拒绝时不扣墨。
   if(distance(s.p,closest(s.p,wall))<=clearance) return;
   s.ink-=cost;
@@ -54,7 +69,7 @@ function step(s){
 
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const button=document.querySelector('button');
-let game=fresh(),pen=null,last=null,acc=0;
+let game=fresh(),pen=null,last=null,acc=0,audio=null,soundPlayed=false;
 function resize(){
   const ratio=canvas.clientWidth*devicePixelRatio/360;
   canvas.width=Math.round(360*ratio);
@@ -109,11 +124,11 @@ function render(burst=1){
   box(14,14,88,38,19,paper,2.5);
   box(26,24,18,18,9,paper,2);
   line(black,2,[35,28],[35,33],[39,35]);
-  label(Math.ceil(duration-t)+'s',69,33,19);
+  label('第 '+(levelIndex+1)+' 关 · '+Math.ceil(duration-t)+'s',69,33,15);
   box(116,14,230,38,19,paper,2.5);
   label('墨水 '+Math.ceil(s.ink),167,33,15);
   box(211,27,119,12,6,'#e3e4eb');
-  if(s.ink) box(211,27,119*s.ink/520,12,6,blue);
+  if(s.ink) box(211,27,119*s.ink/current.ink,12,6,blue);
   figure(target,true,0);
   figure(s.p,false,s.state==='WALKING'?t*14:0);
   for(const w of s.walls){
@@ -123,7 +138,7 @@ function render(burst=1){
     line('#769aff',1,[a.x,a.y-2],[b.x,b.y-2]);
   }
   ctx.globalAlpha=1;
-  label(s.ink?'横划挡住他  ·  每段墙维持 3 秒':'墨水用完啦！',180,614,15,s.ink?black:pink);
+  label(s.ink?'横划挡住他  ·  墙 '+current.wallLifetime+' 秒消失':'墨水用完啦！',180,614,15,s.ink?black:pink);
   if(active(s)){
     if(s.state==='BLOCKED') label('哎哟！',s.p.x+43,s.p.y,14);
     return;
@@ -178,7 +193,8 @@ function frame(now){
   render();
   if(active(game)) raf=requestAnimationFrame(frame);
   else {
-    pen=null;button.textContent='再来一局';button.hidden=false;
+    pen=null;button.textContent=game.state==='CLEARED'?(levelIndex===levels.length-1?'重新挑战第一关':'下一关'):'再来一局';button.hidden=false;
+    if(game.state==='FAILED'&&!soundPlayed){soundPlayed=true;playKiss();}
     // 只更新贴纸效果，胜负确定后不再推进游戏。
     if(game.state==='FAILED'){
       const ending=game;
@@ -192,9 +208,32 @@ function frame(now){
     }
   }
 }
+function playKiss(){
+  // Web Audio 合成短促“啵”声，不加载外部音频文件。
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended') audio.resume();
+    const now=audio.currentTime;
+    const osc=audio.createOscillator(),gain=audio.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(720,now);
+    osc.frequency.exponentialRampToValueAtTime(260,now+.12);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.28,now+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.18);
+    osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.19);
+    const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.035),audio.sampleRate);
+    const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+    const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),ng=audio.createGain();
+    noise.buffer=buffer;filter.type='bandpass';filter.frequency.value=1500;
+    ng.gain.setValueAtTime(.12,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.035);
+    noise.connect(filter);filter.connect(ng);ng.connect(audio.destination);noise.start(now);
+  }catch(e){/* 音频不可用时保留视觉反馈 */}
+}
 button.onclick=()=>{
+  if(game.state==='CLEARED'&&levelIndex<levels.length-1)setLevel(levelIndex+1);
+  else if(game.state!=='CLEARED')setLevel(levelIndex);
+  else setLevel(0);
   game=fresh();game.state='ATTRACTED';
-  pen=last=null;acc=0;button.hidden=true;
+  pen=last=null;acc=0;soundPlayed=false;button.hidden=true;
   raf=requestAnimationFrame(frame);
 };
 let raf;
