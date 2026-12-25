@@ -1,0 +1,30 @@
+{
+  "id": "L01",
+  "name": "沙发边的诱惑",
+  "difficulty": "easy",
+  "duration": 25,
+  "ink": 520,
+  "targets": [
+    {
+      "id": "T1",
+      "role": "handsome",
+      "x": 0.78,
+      "y": 0.28,
+      "attraction": 1
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "O1",
+      "type": "sofa",
+      "x": 0.36,
+      "y": 0.43,
+      "width": 0.28,
+      "height": 0.12
+    }
+  ],
+  "taunts": [
+    "眼睛别乱看！",
+    "这边才是安全区！"
+  ]
+}\n
