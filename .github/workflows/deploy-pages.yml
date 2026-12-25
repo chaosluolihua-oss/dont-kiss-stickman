@@ -1,5 +1,4 @@
-name: Deploy H5 to GitHub Pages
-# Regression tests are required before deployment.
+name: Validate and Package Mobile H5
 
 on:
   push:
@@ -8,11 +7,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: github-pages
+  group: game-validation
   cancel-in-progress: false
 
 jobs:
@@ -29,23 +26,24 @@ jobs:
         run: node tests/core.cjs
       - name: Validate level JSON
         run: node tests/levels.cjs
-  deploy:
-    needs: test
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+      - name: Build standalone mobile HTML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          js = Path("game.js").read_text(encoding="utf-8")
+          marker = '<script src="game.js"></script>'
+          if marker not in html:
+              raise SystemExit("Expected game.js script marker was not found")
+          html = html.replace(marker, "<script>\\n" + js + "\\n</script>")
+          Path("dist").mkdir(exist_ok=True)
+          Path("dist/index.html").write_text(html, encoding="utf-8")
+          print("Built standalone dist/index.html")
+          PY
+      - name: Upload standalone H5
+        uses: actions/upload-artifact@v4
         with:
-          enablement: true
-      - name: Upload static H5
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: dont-kiss-stickman-mobile-h5
+          path: dist/index.html
+          if-no-files-found: error
+          retention-days: 30
