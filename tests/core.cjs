@@ -1,15 +1,19 @@
 if(process.env.PREVIEW) require('@napi-rs/canvas').GlobalFonts.registerFromPath('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc','Noto Sans CJK SC');
 // 禁止华为云。离线执行 node tests/core.cjs，无需安装依赖。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fakeContext=new Proxy({},{
+  get:(target,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},
+  set:(target,key,value)=>(target[key]=value,true)
+});
 const canvas=process.env.PREVIEW?require('@napi-rs/canvas').createCanvas(360,640):{
-  getContext:()=>new Proxy({},{get:()=>()=>{}})
+  getContext:()=>fakeContext
 };
 Object.assign(canvas,{clientWidth:360,setPointerCapture(){},
   getBoundingClientRect:()=>({left:5,top:10,width:180,height:320})});
-const button={},events={},document={querySelector:k=>k==='canvas'?canvas:button,
+const button={},elements={},events={},document={querySelector:k=>k==='canvas'?canvas:(elements[k]||(elements[k]={})),
   addEventListener:(k,f)=>events[k]=f};
 let callback;
-const sandbox={document,devicePixelRatio:1,window:{addEventListener(){}},
+const sandbox={document,localStorage:{getItem:()=>null,setItem(){}},devicePixelRatio:1,window:{addEventListener(){}},
   requestAnimationFrame:f=>{callback=f;return 1},cancelAnimationFrame:()=>callback=null};
 vm.createContext(sandbox);
 const run=source=>vm.runInContext(source,sandbox);
@@ -19,6 +23,13 @@ const play=()=>{run("levels[0]={id:'TEST',name:'测试场景',duration:15,ink:52
 const advance=(s,n)=>{for(let i=0;i<n;i++)step(s)};
 const wall=(s,y)=>drawSegment(s,{x:130,y},{x:230,y});
 function check(name,test){test();console.log('PASS',name)}
+check('菜单与成就系统初始化',()=>{
+  assert.equal(run('screen'),'MENU');
+  assert.equal(run('achievementDefs.length'),6);
+  assert.equal(run('progress.unlocked'),1);
+  run('startButton.onclick()');assert.equal(run('screen'),'GAME');
+  run('showMenu()');assert.equal(run('screen'),'MENU');
+});
 check('L01-L03已启用多目标与障碍数据',()=>{
   assert.equal(run('levels[0].obstacles.length'),1);
   assert.equal(run('levels[1].targets.length'),2);
