@@ -26,6 +26,8 @@ jobs:
         run: node --check game.js
       - name: Core regression tests
         run: node tests/core.cjs
+      - name: Validate level JSON
+        run: node tests/levels.cjs
   deploy:
     needs: test
     environment:
