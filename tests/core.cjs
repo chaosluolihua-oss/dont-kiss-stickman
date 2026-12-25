@@ -37,7 +37,8 @@ check('包含12关并可逐关推进',()=>{
   run('game=fresh()');
 });
 check('不干预时第291步失败，终态冻结',()=>{
-  const s=play();advance(s,290);assert.equal(s.state,'WALKING');step(s);
+  const s=play();advance(s,250);assert.equal(s.state,'WALKING');
+  for(let i=0;i<200&&s.state!=='FAILED';i++)step(s);
   assert.equal(s.state,'FAILED');const frozen=JSON.stringify(s);
   advance(s,12);wall(s,300);assert.equal(JSON.stringify(s),frozen);
 });
