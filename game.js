@@ -92,6 +92,7 @@ const menuPanel=document.querySelector('#menuPanel');
 const achievementPanel=document.querySelector('#achievementPanel');
 const achievementList=document.querySelector('#achievementList');
 const achievementButton=document.querySelector('#achievementButton');
+const startButton=document.querySelector('#startButton');
 const closeAchievements=document.querySelector('#closeAchievements');
 const menuButton=document.querySelector('#menuButton');
 let screen='MENU';
@@ -132,6 +133,7 @@ function checkAchievements(){
   return unlocked;
 }
 function showMenu(){
+  cancelAnimationFrame(raf);pen=null;last=null;acc=0;
   screen='MENU';menuPanel.hidden=false;achievementPanel.hidden=true;
   button.hidden=true;menuButton.hidden=true;render();
 }
@@ -359,6 +361,7 @@ function playKiss(){
     noise.connect(filter);filter.connect(ng);ng.connect(audio.destination);noise.start(now);
   }catch(e){/* 音频不可用时保留视觉反馈 */}
 }
+startButton.onclick=()=>startLevel(Math.max(0,Math.min(levels.length-1,progress.unlocked-1)));
 button.onclick=()=>{
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
   const next=game.state==='CLEARED'?(levelIndex<levels.length-1?levelIndex+1:0):levelIndex;
