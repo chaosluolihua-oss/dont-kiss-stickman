@@ -6,7 +6,7 @@
 
 ## 复现
 
-在仓库根目录运行 `node tests/core.cjs`。Node 24.24.0 离线执行，8 组通过。脚本模拟 DOM、帧回调、指针与页面可见性。另用本地 Canvas 检查中文、计时图标和结算画面，未覆盖 CSS 按钮。
+在仓库根目录运行 `node tests/core.cjs`。GitHub Actions Node 22.24.0 离线执行，9 组通过。脚本模拟 DOM、帧回调、指针与页面可见性。另用本地 Canvas 检查中文、计时图标和结算画面，未覆盖 CSS 按钮。
 
 | 验收项 | 结果 | 证据 |
 |---|---|---|
@@ -26,3 +26,7 @@
 - 2026-12-25：新增 12 关进度配置（前 3 关保留，新增 L04-L12），按时间、墨水、墙寿命、速度递进。当前 12 关均为单目标、无障碍；多目标/障碍运行时尚未实现。
 - 2026-12-25：失败触发 Web Audio 合成短促“啵”声，音频不依赖外部文件；需用户浏览器允许音频且在用户手势后初始化。声音设备兼容性待手机验收。
 - 2026-12-25：新增 GitHub Pages 静态 H5 部署工作流，仅在 feature/mvp-core-loop 更新时部署，不触碰 main。Pages 部署状态以 Actions 实际结果为准。
+
+## CI 复核补充
+- Workflow run #14：`node --check game.js` PASS；`node tests/core.cjs` PASS（含12关进度检查）；`node tests/levels.cjs` PASS（12份 JSON 字段/范围/政策元数据检查）。
+- GitHub Pages 首次部署因仓库尚未启用 Pages，`configure-pages` 报 404；已将工作流改为 `enablement: true`，等待下一次实际运行确认。当前没有可验证的线上试玩地址。
