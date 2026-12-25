@@ -1,4 +1,5 @@
 name: Deploy H5 to GitHub Pages
+# Regression tests are required before deployment.
 
 on:
   push:
