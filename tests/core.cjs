@@ -13,7 +13,8 @@ Object.assign(canvas,{clientWidth:360,setPointerCapture(){},
 const button={},elements={'#actionButton':button},events={},document={querySelector:k=>k==='canvas'?canvas:(elements[k]||(elements[k]={})),
   addEventListener:(k,f)=>events[k]=f};
 let callback;
-const sandbox={document,localStorage:{getItem:()=>null,setItem(){}},devicePixelRatio:1,window:{addEventListener(){}},
+let savedProgress=null;
+const sandbox={document,localStorage:{getItem:()=>savedProgress,setItem:(k,v)=>{savedProgress=v;}},devicePixelRatio:1,window:{addEventListener(){}},
   requestAnimationFrame:f=>{callback=f;return 1},cancelAnimationFrame:()=>callback=null};
 vm.createContext(sandbox);
 const run=source=>vm.runInContext(source,sandbox);
@@ -29,6 +30,12 @@ check('菜单与成就系统初始化',()=>{
   assert.equal(run('progress.unlocked'),1);
   run('startButton.onclick()');assert.equal(run('screen'),'GAME');
   run('showMenu()');assert.equal(run('screen'),'MENU');
+});
+check('六项成就可解锁并保存到本地',()=>{
+  run('progress.wins=3;progress.bestLevel=12;progress.kisses=1;progress.lowInkWins=1;progress.cleanWins=1;checkAchievements()');
+  assert.equal(run('progress.achievements.length'),6);
+  assert.ok(savedProgress);
+  assert.equal(JSON.parse(savedProgress).achievements.length,6);
 });
 check('L01-L03已启用多目标与障碍数据',()=>{
   assert.equal(run('levels[0].obstacles.length'),1);
