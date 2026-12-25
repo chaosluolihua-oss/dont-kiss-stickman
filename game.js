@@ -194,9 +194,10 @@ function figure(p,isTarget,phase){
   ctx.restore();
 }
 function drawArenaBackdrop(){
-  const g=ctx.createLinearGradient(0,0,0,640);
-  g.addColorStop(0,'#171b3c');g.addColorStop(.52,'#34345c');g.addColorStop(1,'#f0b66e');
-  ctx.fillStyle=g;ctx.fillRect(0,0,360,640);
+  const g=ctx.createLinearGradient?ctx.createLinearGradient(0,0,0,640):null;
+  if(g){g.addColorStop(0,'#171b3c');g.addColorStop(.52,'#34345c');g.addColorStop(1,'#f0b66e');ctx.fillStyle=g;}
+  else ctx.fillStyle='#252849';
+  ctx.fillRect(0,0,360,640);
   // 宏伟竞技场：远山、环形看台、拱门与聚光灯。
   for(let i=0;i<7;i++){
     const x=i*65-15;
@@ -210,9 +211,10 @@ function drawArenaBackdrop(){
     ctx.fillStyle=i%2?'#e7b56f':'#b77967';ctx.fillRect(x,300+(i%3)*9,25,58);
     ctx.fillStyle='#292943';ctx.fillRect(x+5,313+(i%3)*9,15,45);
   }
-  const glow=ctx.createRadialGradient(180,270,10,180,270,245);
-  glow.addColorStop(0,'#fff4c777');glow.addColorStop(1,'#fff4c700');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,360,560);
+  const glow=ctx.createRadialGradient?ctx.createRadialGradient(180,270,10,180,270,245):null;
+  if(glow){glow.addColorStop(0,'#fff4c777');glow.addColorStop(1,'#fff4c700');ctx.fillStyle=glow;}
+  else ctx.fillStyle='#ffffff10';
+  ctx.fillRect(0,0,360,560);
   for(let i=0;i<18;i++){
     const x=(i*79+23)%360,y=(i*137+41)%420;
     heart(x,y,.18+(i%3)*.08,'#ffe6ad');
