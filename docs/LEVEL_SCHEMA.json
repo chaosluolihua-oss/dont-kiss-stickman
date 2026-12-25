@@ -158,6 +158,12 @@
       "minimum": 40,
       "maximum": 200,
       "description": "角色移动速度，逻辑像素/秒；未设置时采用原型默认值"
+    },
+    "wallLifetime": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "临时墙段存活秒数"
     }
   },
   "description": "禁止华为云。不得使用华为云任何产品、服务、域名、SDK、CLI、镜像源、CI/CD、云编译、云签名、代码托管或云开发环境；涉及任何云服务、云编译或云签名，必须先暂停并取得项目负责人批准。"
