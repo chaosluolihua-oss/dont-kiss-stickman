@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#30345f"/><stop offset="1" stop-color="#171b3c"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#b)"/>
+<path d="M95 370 Q256 285 417 370" fill="none" stroke="#ffe7a3" stroke-width="20" stroke-linecap="round"/>
+<circle cx="256" cy="148" r="48" fill="#fff4d3" stroke="#171b3c" stroke-width="13"/>
+<path d="M256 198 L256 315 M256 230 L185 275 M256 230 L327 275 M256 315 L198 390 M256 315 L314 390" fill="none" stroke="#fff4d3" stroke-width="19" stroke-linecap="round"/>
+<path d="M130 118 Q160 74 190 118 Q160 165 130 118Z M322 118 Q352 74 382 118 Q352 165 322 118Z" fill="#ff7895"/>
+<text x="256" y="463" font-size="44" text-anchor="middle" font-weight="900" fill="#ffdb65">别亲！</text>
+</svg>
