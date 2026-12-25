@@ -11,7 +11,9 @@ const levels=[
   {name:'墨水紧张',duration:22,ink:380,wallLifetime:2.5,speed:104,target:{x:95,y:155}},
   {name:'最后防线',duration:24,ink:350,wallLifetime:2.3,speed:108,target:{x:270,y:145}},
   {name:'意志考验',duration:25,ink:320,wallLifetime:2.2,speed:112,target:{x:125,y:115}},
-  {name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,target:{x:240,y:110}}
+  {name:'终极诱惑',duration:28,ink:300,wallLifetime:2,speed:116,target:{x:240,y:110}},
+  {name:'心防崩塌',duration:30,ink:280,wallLifetime:1.9,speed:120,target:{x:90,y:105}},
+  {name:'最后的理智',duration:32,ink:260,wallLifetime:1.8,speed:124,target:{x:270,y:105}}
 ];
 let levelIndex=0;
 let current=levels[0];
@@ -229,6 +231,7 @@ function playKiss(){
   }catch(e){/* 音频不可用时保留视觉反馈 */}
 }
 button.onclick=()=>{
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch(e){}
   if(game.state==='CLEARED'&&levelIndex<levels.length-1)setLevel(levelIndex+1);
   else if(game.state!=='CLEARED')setLevel(levelIndex);
   else setLevel(0);
