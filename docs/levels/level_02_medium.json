@@ -1,0 +1,45 @@
+{
+  "id": "L02",
+  "name": "左右为难",
+  "difficulty": "medium",
+  "duration": 22,
+  "ink": 390,
+  "targets": [
+    {
+      "id": "T1",
+      "role": "beautiful",
+      "x": 0.18,
+      "y": 0.26,
+      "attraction": 1
+    },
+    {
+      "id": "T2",
+      "role": "handsome",
+      "x": 0.82,
+      "y": 0.3,
+      "attraction": 1.25
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "O1",
+      "type": "column",
+      "x": 0.47,
+      "y": 0.34,
+      "width": 0.08,
+      "height": 0.24
+    },
+    {
+      "id": "O2",
+      "type": "table",
+      "x": 0.24,
+      "y": 0.62,
+      "width": 0.22,
+      "height": 0.1
+    }
+  ],
+  "taunts": [
+    "左边右边都不许去！",
+    "你的定力呢？"
+  ]
+}\n
