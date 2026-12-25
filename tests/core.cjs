@@ -61,6 +61,21 @@ check('后续关卡逐步增加多目标与障碍组合',()=>{
     }
   }
 });
+check('12关无画线自动移动不被障碍永久卡死',()=>{
+  for(let index=0;index<12;index++){
+    run('setLevel('+index+')');
+    const s={...run('fresh()'),state:'ATTRACTED'};
+    let still=0;
+    for(let frame=0;frame<Math.ceil(run('levels['+index+'].duration')*60)&&['ATTRACTED','WALKING','BLOCKED'].includes(s.state);frame++){
+      const before={x:s.p.x,y:s.p.y};step(s);
+      const moved=Math.hypot(s.p.x-before.x,s.p.y-before.y);
+      still=moved<1e-7?still+1:0;
+      assert.ok(still<120,'L'+(index+1)+' stuck for 2 seconds');
+      for(const obstacle of run('obstacles'))assert.equal(run('circleHitsRect')(s.p,obstacle),false,'L'+(index+1)+' penetrated obstacle');
+    }
+    assert.ok(['FAILED','CLEARED'].includes(s.state),'L'+(index+1)+' must reach a terminal state');
+  }
+});
 check('本地存档损坏或字段异常时安全恢复',()=>{
   const normalized=JSON.parse(run('JSON.stringify(normalizeProgress({wins:-4,kisses:"bad",bestLevel:999,unlocked:999,achievements:null}))'));
   assert.equal(normalized.wins,0);assert.equal(normalized.kisses,0);
